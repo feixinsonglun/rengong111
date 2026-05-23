@@ -17,8 +17,17 @@ from datetime import datetime
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.runnables.history import RunnableWithMessageHistory
-from langchain_community.chat_message_histories import ChatMessageHistory
 from langchain_openai import ChatOpenAI
+from langchain_core.chat_history import BaseChatMessageHistory
+from langchain_core.messages import BaseMessage
+
+class SimpleHistory(BaseChatMessageHistory):
+    def __init__(self):
+        self.messages: list[BaseMessage] = []    
+    def add_message(self, message):
+        self.messages.append(message)    
+    def clear(self):
+        self.messages = []
 
 st.set_page_config(
     page_title="CareerGuide AI - 职业规划导师",
@@ -100,7 +109,7 @@ message_history = {}
 
 def get_session_history(session_id: str):
     if session_id not in message_history:
-        message_history[session_id] = ChatMessageHistory()
+        message_history[session_id] = SimpleHistory()
     return message_history[session_id]
 
 chain_with_history = RunnableWithMessageHistory(
